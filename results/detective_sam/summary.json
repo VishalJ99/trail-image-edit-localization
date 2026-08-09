@@ -1,0 +1,60 @@
+{
+  "schema_version": 1,
+  "method": "DetectiveSAMv2",
+  "official_repo": "https://huggingface.co/Gertlek/DetectiveSAMv2",
+  "official_revision": "0fe19cecbfa8363875a45791bda312999aade9a0",
+  "checkpoint_sha256": "6a5308f624995a6cb6ecc274f19a770d10fc393ab6c600456626fd24951b6f26",
+  "training_status": "released trained localization model; inference-only repository",
+  "n_test": 80,
+  "threshold_protocol": "fixed released-model sigmoid threshold 0.5; no CocoGLIDE threshold tuning",
+  "native_protocol": "512x512 probability map versus nearest-neighbor-resized binary mask; all pixels",
+  "matched_patch_protocol": "probability resized bilinearly to 448x448 and mean-pooled to 28x28; positive coverage >=0.5, background coverage ==0, mixed patches ignored",
+  "mask_protocol": "masks opened only in this post-inference evaluation step",
+  "bootstrap": {
+    "unit": "image",
+    "draws": 10000,
+    "seed_base": 20260805
+  },
+  "metrics": {
+    "native_auroc": {
+      "mean": 0.8973779050978333,
+      "ci95_low": 0.8555271495257307,
+      "ci95_high": 0.9332015121650552
+    },
+    "native_auprc": {
+      "mean": 0.7896405979891872,
+      "ci95_low": 0.7317695591279045,
+      "ci95_high": 0.8428455524586311
+    },
+    "native_dice": {
+      "mean": 0.6576982130698295,
+      "ci95_low": 0.6005376122685991,
+      "ci95_high": 0.7111346576100676
+    },
+    "native_iou": {
+      "mean": 0.5393315439998428,
+      "ci95_low": 0.4819606684824656,
+      "ci95_high": 0.598210583601356
+    },
+    "matched_patch_auroc": {
+      "mean": 0.9118224759998931,
+      "ci95_low": 0.8700005018598557,
+      "ci95_high": 0.9471121089113944
+    },
+    "matched_patch_auprc": {
+      "mean": 0.8408481637132448,
+      "ci95_low": 0.7833955066801167,
+      "ci95_high": 0.8929343973812903
+    },
+    "matched_patch_dice": {
+      "mean": 0.709310024229868,
+      "ci95_low": 0.6489489205240746,
+      "ci95_high": 0.7655426285648704
+    },
+    "matched_patch_iou": {
+      "mean": 0.6069337450292981,
+      "ci95_low": 0.5434232304583617,
+      "ci95_high": 0.6695109966963552
+    }
+  }
+}

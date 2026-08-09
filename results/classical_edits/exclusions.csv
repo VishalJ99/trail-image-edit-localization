@@ -1,0 +1,2 @@
+sample_id,target_source_id,target_selection_rank,edit_type,mask_kind,positive_patches,background_patches,reason
+475678:pii,475678,135,pii,effective,764,0,Mask has no evaluable positive/background patches

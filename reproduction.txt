@@ -1,0 +1,21 @@
+TRAIL public repository verification
+
+Reference environment:
+  Python 3.11
+  dependency lock: uv.lock
+
+Download-free verification:
+  uv sync --extra dev
+  uv run trail self-test
+  uv run pytest
+  uv run ruff check .
+  shasum -a 256 -c results/checksums.sha256
+  shasum -a 256 -c figures/checksums.sha256
+
+Full experimental recipes:
+  docs/REPRODUCIBILITY.md
+  docs/EXPERIMENTS.md
+  docs/BASELINES.md
+
+All generated images, model outputs, and evaluations must be written beneath a
+caller-selected ignored directory such as work/, runs/, or evaluations/.

@@ -1,0 +1,43 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "trail-localization"
+version = "0.1.0"
+description = "Training-free Localization of AI-image Edits from frozen DINO patch-token drift"
+readme = "README.md"
+requires-python = ">=3.11,<3.13"
+dependencies = ["numpy==2.2.6", "pillow==12.3.0"]
+
+[project.optional-dependencies]
+inference = [
+  "accelerate==1.10.1",
+  "huggingface-hub==0.36.2",
+  "safetensors==0.6.2",
+  "torch==2.9.0",
+  "torchvision==0.24.0",
+  "transformers==4.57.6",
+]
+data = ["datasets==5.0.1", "pyarrow==25.0.0"]
+classical = ["pie-torch==0.0.1"]
+baseline = ["opencv-python-headless==4.12.0.88"]
+figures = ["matplotlib==3.11.1"]
+dev = ["pytest==8.4.2", "ruff==0.12.12"]
+
+[project.scripts]
+trail = "trail.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/trail"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+target-version = "py311"
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]

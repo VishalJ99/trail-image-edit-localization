@@ -1,0 +1,30 @@
+{
+  "protocol": {
+    "aggregation": "macro average across evaluable images",
+    "bootstrap": "10000 image-level resamples of held-out per-image AUROC; seed 20260805",
+    "mask_rule": "positive coverage>=0.5; negative coverage==0; mixed cells ignored",
+    "selection": "fixed baseline; scalar threshold fitted once on all 320 non-test sources",
+    "test": "80-source held-out test split opened once after threshold fitting"
+  },
+  "row": {
+    "aggregation": "raw_4x4_stitch_no_smoothing",
+    "application": "sixteen_nonoverlap_224_crops_from_896",
+    "baseline": "faithful_warpad_stitch",
+    "dev_fitted_threshold": 0.0026307838169608525,
+    "dev_macro_dice": 0.6039208990500756,
+    "layer": 24,
+    "model": "DINOv2-L/14",
+    "n_dev_evaluable": 202,
+    "n_dev_total": 320,
+    "n_test_evaluable": 45,
+    "n_test_total": 80,
+    "perturbation": "haar_alpha_0.1_J2_per_crop",
+    "readout": "final_normalized_cls",
+    "test_macro_auprc": 0.7737298242971644,
+    "test_macro_auroc": 0.8084419808586475,
+    "test_macro_auroc_ci95_high": 0.8556316478274809,
+    "test_macro_auroc_ci95_low": 0.7539603075165573,
+    "test_macro_dice": 0.6225505650944247,
+    "test_macro_iou": 0.48817336984003656
+  }
+}

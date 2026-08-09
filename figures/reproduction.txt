@@ -1,0 +1,10 @@
+Retained paper figures
+
+Integrity check:
+  shasum -a 256 -c figures/checksums.sha256
+
+The calibration, depth/scale, dose, and application-matrix figures are rebuilt
+from compact retained evidence using the commands in results/reproduction.txt.
+The qualitative comparison is a paper-rendered artifact; its source images and
+raw probability maps remain with their upstream datasets and checkpoints and
+are not redistributed here.

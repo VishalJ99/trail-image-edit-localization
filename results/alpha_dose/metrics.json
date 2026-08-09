@@ -1,0 +1,38 @@
+[
+  {
+    "alpha": 0.05,
+    "config_id": "haar-alpha-0p05__one_shot",
+    "dev_auprc": 0.7618910943016941,
+    "dev_auroc": 0.8996118502926356,
+    "dev_dice": 0.606288708210613,
+    "dev_threshold": 0.00017595291137695312,
+    "n_dev": 320
+  },
+  {
+    "alpha": 0.1,
+    "config_id": "haar-alpha-0p1__one_shot",
+    "dev_auprc": 0.7890971975148202,
+    "dev_auroc": 0.9084923864512453,
+    "dev_dice": 0.6231359968780369,
+    "dev_threshold": 0.0006123185157775879,
+    "n_dev": 320
+  },
+  {
+    "alpha": 0.2,
+    "config_id": "haar-alpha-0p2__one_shot",
+    "dev_auprc": 0.7941642970582068,
+    "dev_auroc": 0.9037222987416431,
+    "dev_dice": 0.622740007282584,
+    "dev_threshold": 0.0025980165154915157,
+    "n_dev": 320
+  },
+  {
+    "alpha": 0.4,
+    "config_id": "haar-alpha-0p4__one_shot",
+    "dev_auprc": 0.7758974521851816,
+    "dev_auroc": 0.8885727942316339,
+    "dev_dice": 0.5977768644884855,
+    "dev_threshold": 0.012242376804351807,
+    "n_dev": 320
+  }
+]

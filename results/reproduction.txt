@@ -1,0 +1,25 @@
+Retained paper evidence
+
+The CSV and JSON files in this directory are compact exports from the frozen
+paper runs. They are included so readers can audit every aggregate and compare a
+new end-to-end reproduction without downloading the large inputs first.
+
+Integrity check:
+  shasum -a 256 -c results/checksums.sha256
+
+Regeneration:
+  Follow docs/REPRODUCIBILITY.md and docs/EXPERIMENTS.md. Run dataset preparation,
+  mask-blind inference, and evaluation in that order. The retained results do
+  not include third-party images, checkpoints, or raw activation maps.
+
+The PNG files under figures/ are paper-rendered views of these retained results.
+
+Rebuild retained-data figures:
+  uv sync --extra figures
+  uv run python scripts/build_claim_figures.py \
+    --family-curves results/model_family/layer_curves_all16.csv \
+    --family-summary results/model_family/selected_layers_all16.csv \
+    --per-image results/headline/per_image_variance.csv \
+    --per-image-summary results/headline/per_image_variance_summary.json \
+    --output-dir figures
+  uv run python scripts/build_ablation_figures.py

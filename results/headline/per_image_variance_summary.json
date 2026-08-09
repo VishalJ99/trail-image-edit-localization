@@ -1,0 +1,98 @@
+{
+  "claim_test": {
+    "absolute_auprc_gap_to_dice_gap_ratio": 0.5836478494880432,
+    "absolute_auroc_gap_to_dice_gap_ratio": 0.09520595401896202,
+    "caveat": "This supports a calibration/operating-point explanation, but does not prove the entire Dice gap is calibration; per-image oracle thresholds are an optimistic diagnostic.",
+    "reason": "Paired AUROC gap is small and its interval includes zero, while the paired Dice deficit is larger and its interval excludes zero. AUPRC is intermediate and its interval includes zero.",
+    "supports_ranking_nearly_matched_while_fixed_threshold_overlap_is_worse": true
+  },
+  "detectivesamv2_fixed_dice_distribution": {
+    "fraction_dice_ge_0p8": 0.5,
+    "fraction_dice_lt_0p2": 0.0375,
+    "fraction_dice_lt_0p5": 0.1875,
+    "iqr": 0.34143391408537216,
+    "mean": 0.709310024229868,
+    "median": 0.7815479813349564,
+    "q1": 0.5836482594931998,
+    "q3": 0.9250821735785719
+  },
+  "ours_fixed_dice_distribution": {
+    "fraction_dice_ge_0p8": 0.3125,
+    "fraction_dice_lt_0p2": 0.075,
+    "fraction_dice_lt_0p5": 0.2625,
+    "iqr": 0.3414536362125979,
+    "mean": 0.619105789186319,
+    "median": 0.6623626373626375,
+    "q1": 0.47730844058665073,
+    "q3": 0.8187620767992486
+  },
+  "ours_oracle_dice_distribution": {
+    "fraction_dice_ge_0p8": 0.675,
+    "fraction_dice_lt_0p2": 0.0375,
+    "fraction_dice_lt_0p5": 0.075,
+    "iqr": 0.20574569887063565,
+    "mean": 0.7897210420160597,
+    "median": 0.8549764241111253,
+    "q1": 0.7131083202511774,
+    "q3": 0.9188540191218131
+  },
+  "paired": {
+    "auprc_gap_ours_minus_detectivesamv2": {
+      "ci_high": 0.006994671918225697,
+      "ci_low": -0.11338367389011351,
+      "mean": -0.052647507797881354
+    },
+    "auroc_gap_ours_minus_detectivesamv2": {
+      "ci_high": 0.03339516773673084,
+      "ci_low": -0.049369813421778486,
+      "mean": -0.00858798025387177
+    },
+    "auroc_gap_vs_dice_gap_correlation": {
+      "pearson": 0.4560627115452234,
+      "spearman": 0.6208391936240037
+    },
+    "dice_correlation": {
+      "pearson": 0.5020167166015456,
+      "spearman": 0.42932992651109364
+    },
+    "dice_gap_ours_minus_detectivesamv2": {
+      "ci_high": -0.03579910326058641,
+      "ci_low": -0.14648328542232386,
+      "mean": -0.090204235043549
+    },
+    "oracle_minus_fixed_dice": {
+      "ci_high": 0.20920101567043775,
+      "ci_low": 0.13449601317064425,
+      "mean": 0.1706152528297408
+    },
+    "ours_dice_vs_mask_area_correlation": {
+      "pearson": 0.3081764471582363,
+      "spearman": 0.4526163421101052
+    },
+    "ours_dice_win_rate": 0.35,
+    "ours_fixed_vs_oracle_dice_correlation": {
+      "pearson": 0.7199013407283024,
+      "spearman": 0.6238623510834581
+    }
+  },
+  "patch_ceiling_pixel_dice_distribution": {
+    "fraction_dice_ge_0p8": 0.9375,
+    "fraction_dice_lt_0p2": 0.0,
+    "fraction_dice_lt_0p5": 0.0,
+    "iqr": 0.07356510823138418,
+    "mean": 0.9263228516021786,
+    "median": 0.9476344506279479,
+    "q1": 0.8962717668640595,
+    "q3": 0.9698368750954437
+  },
+  "protocol": {
+    "bootstrap_reps": 10000,
+    "bootstrap_seed": 20260806,
+    "frozen_development_threshold": 0.0025980165154915157,
+    "layer": 36,
+    "method": "DINOv3-7B global Haar alpha=.2, reflect median3",
+    "n_images": 80,
+    "oracle_warning": "Per-image oracle thresholds are diagnostic only and are not a test-set operating result.",
+    "patch_ceiling_definition": "Resize-free 448px GT mask -> 28x28 majority labels (coverage >= .5) -> nearest-neighbor reconstruction -> pixel Dice against original GT."
+  }
+}

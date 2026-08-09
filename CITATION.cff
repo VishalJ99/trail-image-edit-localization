@@ -1,0 +1,18 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite the accompanying paper."
+title: "TRAIL: frozen DINO patch-drift localization"
+type: software
+authors:
+  - family-names: "Authors"
+    given-names: "Anonymous"
+version: 0.1.0
+date-released: 2026-08-09
+repository-code: "https://github.com/VishalJ99/trail-image-edit-localization"
+license: MIT
+preferred-citation:
+  type: article
+  title: "Perturb and See: Frozen DINO Localizes Image Edits Without a Localizer"
+  authors:
+    - family-names: "Authors"
+      given-names: "Anonymous"
+  year: 2026

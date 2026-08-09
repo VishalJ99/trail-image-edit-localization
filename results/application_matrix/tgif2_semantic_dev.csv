@@ -1,0 +1,10 @@
+config_id,perturbation,application,cocoglide_test_auroc,tgif2_semantic_dev_auroc,tgif2_rank,cocoglide_rank
+haar-alpha-0p2__global,haar,global,0.9032344957460212,0.8088525283596567,1,1
+haar-alpha-0p2__local_canvas,haar,local_canvas,0.8572145310893056,0.7346421799456092,3,2
+haar-alpha-0p2__independent_crop,haar,independent_crop,0.7347205581581145,0.4528305536027589,6,6
+gaussian-sigma255-2__global,gaussian,global,0.7976050385985877,0.4807850670418527,5,4
+gaussian-sigma255-2__local_canvas,gaussian,local_canvas,0.7382919774363798,0.41844626697228404,7,5
+gaussian-sigma255-2__independent_crop,gaussian,independent_crop,0.5266052119787356,0.22644250285259676,9,9
+blur-sigma-2__global,blur,global,0.8297858365604147,0.8023664528740703,2,3
+blur-sigma-2__local_canvas,blur,local_canvas,0.6459106069175163,0.6497016870481263,4,7
+blur-sigma-2__independent_crop,blur,independent_crop,0.6104730689270834,0.3887540624973392,8,8
