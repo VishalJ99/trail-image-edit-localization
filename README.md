@@ -20,12 +20,22 @@ no parameter updates.
 - Public-data preparation for the exact CocoGlide and TGIF2 cohorts.
 - Portable runners for TRAIL, Detective SAM, and the WaRPAD-stitch control.
 - Classical FPI/PII edit generation and evaluation support.
-- The compact per-image/per-source results behind every quantitative experiment
-  in the paper, plus SHA-256 checksums.
+- Compact retained per-image/per-source evidence for the paper tables and
+  figures, plus SHA-256 checksums. Retained files provide an immediate audit
+  surface; the prerequisites and exact rerun status of each experiment are
+  listed in
+  [Paper coverage](docs/PAPER_COVERAGE.md).
 
-Images, model checkpoints, and raw activation maps are intentionally not copied
-into Git. The scripts acquire public inputs from their original providers and
-write all generated artifacts below a caller-selected directory.
+Raw dataset images, model checkpoints, and activation maps are intentionally not
+copied into Git. The retained qualitative composite does contain rendered
+CocoGlide/COCO image pixels and remains subject to the upstream dataset terms;
+the MIT license does not relicense them. The scripts acquire inputs from their
+original providers and write generated artifacts below a caller-selected
+directory.
+
+This repository was checked against the paper at Overleaf commit
+`8148436e471f67e21434cf9b99ebfb0ef0664830`.
+See [Paper coverage](docs/PAPER_COVERAGE.md) before starting a full rerun.
 
 ## Paper results at a glance
 
@@ -51,7 +61,7 @@ Python 3.11 is the reference interpreter. With
 ```bash
 git clone https://github.com/VishalJ99/trail-image-edit-localization.git
 cd trail-image-edit-localization
-uv sync --extra dev
+uv sync --frozen --extra dev
 uv run trail self-test
 uv run pytest
 ```
@@ -70,7 +80,7 @@ one-image inference smoke test and full experiment commands.
 | Perturbation | global two-level Haar detail attenuation, alpha = 0.2 |
 | Score | cosine drift between corresponding patch tokens |
 | Filter | reflect-padded 3 x 3 median |
-| Fixed threshold | 0.0026, fitted on CocoGlide development folds |
+| Fixed threshold | 0.0025980165154915157 (reported as 0.0026), fitted on CocoGlide development folds |
 
 Inference never reads a mask. Masks enter only through the separate `trail
 evaluate` command.
@@ -88,8 +98,8 @@ src/trail/     reusable inference and evaluation implementation
 tests/         download-free protocol tests
 ```
 
-Start with [the experiment index](docs/EXPERIMENTS.md), which maps each paper
-claim to its command, retained output, and expected scale.
+Start with [Paper coverage](docs/PAPER_COVERAGE.md) for the audit boundary, then
+use [the experiment index](docs/EXPERIMENTS.md) for runnable commands.
 
 ## License and citation
 

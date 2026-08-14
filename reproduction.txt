@@ -5,7 +5,7 @@ Reference environment:
   dependency lock: uv.lock
 
 Download-free verification:
-  uv sync --extra dev
+  uv sync --frozen --extra dev
   uv run trail self-test
   uv run pytest
   uv run ruff check .
@@ -13,9 +13,18 @@ Download-free verification:
   shasum -a 256 -c figures/checksums.sha256
 
 Full experimental recipes:
+  docs/PAPER_COVERAGE.md
   docs/REPRODUCIBILITY.md
   docs/EXPERIMENTS.md
   docs/BASELINES.md
 
 All generated images, model outputs, and evaluations must be written beneath a
 caller-selected ignored directory such as work/, runs/, or evaluations/.
+
+Regenerated-result comparison contract:
+  - sample/source identities, counts, split labels, model revisions, layers, and
+    configuration fields must match exactly;
+  - finite aggregate metric values must be within 0.0005 absolute error of the
+    retained value (half of one unit at the paper's three-decimal precision);
+  - a larger difference is a reproduction mismatch and must not be dismissed as
+    ordinary floating-point variation.

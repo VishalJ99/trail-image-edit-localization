@@ -151,7 +151,18 @@ def depth_scale_figure(
             "linestyle": LINESTYLES[family],
             "label": family,
         }
-        rank_axis.plot(x, [float(row["test_fake_auroc"]) for row in rows], **common)
+        ranking = np.asarray([float(row["test_fake_auroc"]) for row in rows])
+        rank_lower = np.asarray([float(row["test_fake_auroc_ci_low"]) for row in rows])
+        rank_upper = np.asarray([float(row["test_fake_auroc_ci_high"]) for row in rows])
+        rank_axis.errorbar(
+            x,
+            ranking,
+            yerr=np.vstack((ranking - rank_lower, rank_upper - ranking)),
+            capsize=1.5,
+            elinewidth=0.65,
+            capthick=0.65,
+            **common,
+        )
         increments = np.asarray([float(row["test_paired_delta"]) for row in rows])
         lower = np.asarray([float(row["test_paired_delta_ci_low"]) for row in rows])
         upper = np.asarray([float(row["test_paired_delta_ci_high"]) for row in rows])
@@ -182,14 +193,14 @@ def depth_scale_figure(
 
     rank_axis.set(
         xscale="log",
-        ylim=(0.70, 0.92),
+        ylim=(0.68, 0.94),
         xlabel="Parameters",
         ylabel="Edited-image patch AUROC",
         title="(b) Edited-image ranking",
     )
     increment_axis.set(
         xscale="log",
-        ylim=(0.0, 0.32),
+        ylim=(0.0, 0.345),
         xlabel="Parameters",
         ylabel="Edited $-$ aligned-real patch AUROC",
         title="(c) Edit-associated increment",

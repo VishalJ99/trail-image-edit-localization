@@ -30,6 +30,9 @@ from trail.metrics import (
     tune_threshold,
 )
 
+BOOTSTRAP_DRAWS = 10_000
+BOOTSTRAP_SEED = 20260804
+
 
 def load_run(root: Path) -> tuple[dict[str, object], dict[str, dict[str, object]]]:
     run = json.loads((root / "run.json").read_text())
@@ -129,8 +132,14 @@ def main() -> None:
                 "depth_fraction": layer / max(layers),
                 "dev_fake_auroc": finite_mean([float(row["fake_auroc"]) for row in dev_layer]),
                 "dev_real_auroc": finite_mean([float(row["real_auroc"]) for row in dev_layer]),
+                "dev_paired_delta": finite_mean(
+                    [float(row["fake_auroc"]) - float(row["real_auroc"]) for row in dev_layer]
+                ),
                 "test_fake_auroc": finite_mean([float(row["fake_auroc"]) for row in test_layer]),
                 "test_real_auroc": finite_mean([float(row["real_auroc"]) for row in test_layer]),
+                "test_paired_delta": finite_mean(
+                    [float(row["fake_auroc"]) - float(row["real_auroc"]) for row in test_layer]
+                ),
             }
         )
 
@@ -186,8 +195,14 @@ def main() -> None:
     output.mkdir(parents=True, exist_ok=True)
     write_csv(output / "layer_curves.csv", curves)
     write_csv(output / "selected_test_per_image.csv", per_image)
+    fake_values = np.asarray([float(row["fake_auroc"]) for row in per_image])
     gaps = np.asarray([float(row["fake_minus_real_auroc"]) for row in per_image])
-    gap, low, high = bootstrap_mean(gaps)
+    if not np.isfinite(fake_values).all() or not np.isfinite(gaps).all():
+        raise RuntimeError("model-family paper intervals require complete finite test metrics")
+    fake_mean, fake_low, fake_high = bootstrap_mean(
+        fake_values, draws=BOOTSTRAP_DRAWS, seed=BOOTSTRAP_SEED
+    )
+    gap, low, high = bootstrap_mean(gaps, draws=BOOTSTRAP_DRAWS, seed=BOOTSTRAP_SEED)
     write_json(
         output / "summary.json",
         {
@@ -200,14 +215,22 @@ def main() -> None:
             "threshold": threshold,
             "threshold_fit_macro_dice": fit_dice,
             "test_n": len(per_image),
-            "test_fake_auroc": finite_mean([float(row["fake_auroc"]) for row in per_image]),
+            "test_fake_auroc": fake_mean,
+            "test_fake_auroc_ci_low": fake_low,
+            "test_fake_auroc_ci_high": fake_high,
             "test_real_auroc": finite_mean([float(row["real_auroc"]) for row in per_image]),
             "test_fake_minus_real_auroc": {
                 "mean": gap,
                 "ci_low": low,
                 "ci_high": high,
-                "bootstrap_draws": 10_000,
+                "bootstrap_draws": BOOTSTRAP_DRAWS,
                 "bootstrap_unit": "source",
+            },
+            "bootstrap": {
+                "draws": BOOTSTRAP_DRAWS,
+                "seed": BOOTSTRAP_SEED,
+                "unit": "source",
+                "shared_resamples_for_fake_and_paired_gap": True,
             },
         },
     )

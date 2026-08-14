@@ -6,6 +6,7 @@ from __future__ import annotations
 import argparse
 import csv
 import json
+import shlex
 import subprocess
 import sys
 import time
@@ -13,7 +14,7 @@ from pathlib import Path
 
 import numpy as np
 
-from trail.data import sha256_file
+from trail.data import comma_strings, select_manifest_splits, sha256_file
 
 REVISION = "0fe19cecbfa8363875a45791bda312999aade9a0"
 CHECKPOINT_SHA256 = "6a5308f624995a6cb6ecc274f19a770d10fc393ab6c600456626fd24951b6f26"
@@ -29,12 +30,15 @@ def main() -> None:
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--device", default="cuda")
     parser.add_argument("--threshold", type=float, default=0.5)
+    parser.add_argument("--splits", type=comma_strings, default=comma_strings("test"))
     parser.add_argument("--shard-index", type=int, default=0)
     parser.add_argument("--num-shards", type=int, default=1)
     parser.add_argument("--max-samples", type=int)
     args = parser.parse_args()
     if not 0 <= args.shard_index < args.num_shards:
         raise ValueError("require 0 <= shard-index < num-shards")
+    manifest_path = args.manifest.expanduser().resolve()
+    data_root = args.data_root.expanduser().resolve()
     repo = args.repo.expanduser().resolve()
     observed_revision = subprocess.check_output(
         ["git", "-C", str(repo), "rev-parse", "HEAD"], text=True
@@ -52,11 +56,14 @@ def main() -> None:
     from detectivesam_inference.dataset import prepare_sample
     from detectivesam_inference.runtime import DetectiveSAMRunner
 
-    with args.manifest.open(newline="") as handle:
+    with manifest_path.open(newline="") as handle:
         rows = list(csv.DictReader(handle))
+    rows = select_manifest_splits(rows, args.splits)
     rows = [row for index, row in enumerate(rows) if index % args.num_shards == args.shard_index]
     if args.max_samples is not None:
         rows = rows[: args.max_samples]
+    if not rows:
+        raise RuntimeError("the requested split/shard is empty")
     output = args.output.expanduser().resolve()
     if output.exists() and any(output.iterdir()):
         raise RuntimeError(f"refusing to overwrite non-empty directory: {output}")
@@ -64,7 +71,6 @@ def main() -> None:
     runner = DetectiveSAMRunner(checkpoint_path="detective_sam_v2", device=args.device)
     records = []
     started = time.time()
-    data_root = args.data_root.expanduser().resolve()
     for index, row in enumerate(rows, start=1):
         relative = Path(row[args.image_column])
         if relative.is_absolute() or ".." in relative.parts:
@@ -106,12 +112,19 @@ def main() -> None:
         "checkpoint_sha256": CHECKPOINT_SHA256,
         "sam2_checkpoint_sha256": SAM2_SHA256,
         "mask_blind_inference": True,
+        "manifest_sha256": sha256_file(manifest_path),
+        "image_column": args.image_column,
+        "selected_splits": args.splits,
         "threshold": args.threshold,
         "shard": {"index": args.shard_index, "count": args.num_shards},
         "seconds": time.time() - started,
         "records": records,
     }
     (output / "run.json").write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\n")
+    command = shlex.join(["python", "scripts/run_detective_sam.py", *sys.argv[1:]])
+    (output / "reproduction.txt").write_text(
+        "Mask-blind Detective SAM inference.\n\nCommand:\n  " + command + "\n"
+    )
 
 
 if __name__ == "__main__":

@@ -12,10 +12,12 @@ Regeneration:
   mask-blind inference, and evaluation in that order. The retained results do
   not include third-party images, checkpoints, or raw activation maps.
 
-The PNG files under figures/ are paper-rendered views of these retained results.
+The PNG files under figures/ are paper-rendered views of retained results. The
+qualitative comparison additionally requires regenerated public CocoGlide,
+TRAIL, and Detective SAM test artifacts; see figures/reproduction.txt.
 
 Rebuild retained-data figures:
-  uv sync --extra figures
+  uv sync --frozen --extra figures
   uv run python scripts/build_claim_figures.py \
     --family-curves results/model_family/layer_curves_all16.csv \
     --family-summary results/model_family/selected_layers_all16.csv \
@@ -23,3 +25,7 @@ Rebuild retained-data figures:
     --per-image-summary results/headline/per_image_variance_summary.json \
     --output-dir figures
   uv run python scripts/build_ablation_figures.py
+
+Rebuild paper-facing table files from the retained evidence:
+  uv run python scripts/build_paper_tables.py \
+    --results-dir results --output-dir comparisons/paper-tables

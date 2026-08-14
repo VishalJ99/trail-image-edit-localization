@@ -144,7 +144,6 @@ def infer(args: argparse.Namespace) -> None:
 def merge(args: argparse.Namespace) -> None:
     """Validate and merge independently produced inference shards."""
     output = args.output.expanduser().resolve()
-    require_empty(output)
     runs = []
     for directory in args.inputs:
         root = directory.expanduser().resolve()
@@ -152,11 +151,20 @@ def merge(args: argparse.Namespace) -> None:
     if not runs:
         raise ValueError("at least one input shard is required")
     reference = runs[0][1]
-    invariant_keys = ("manifest_sha256", "image_column", "model", "configuration")
+    if reference.get("mask_blind_inference") is not True:
+        raise RuntimeError("inference shards must declare mask-blind inference")
+    invariant_keys = (
+        "mask_blind_inference",
+        "manifest_sha256",
+        "image_column",
+        "model",
+        "configuration",
+    )
     for root, run in runs[1:]:
         for key in invariant_keys:
             if run.get(key) != reference.get(key):
                 raise RuntimeError(f"shard invariant {key!r} differs in {root}")
+    require_empty(output)
     records = []
     seen: set[str] = set()
     ordered = sorted(
@@ -213,10 +221,36 @@ def evaluate(args: argparse.Namespace) -> None:
     data_root = args.data_root.expanduser().resolve()
     run_dir = args.run_dir.expanduser().resolve()
     output = args.output.expanduser().resolve()
-    require_empty(output)
     rows = read_manifest(manifest_path)
     by_id = {row["sample_id"]: row for row in rows}
     run = json.loads((run_dir / "run.json").read_text())
+    if run.get("manifest_sha256") != sha256_file(manifest_path):
+        raise RuntimeError("run manifest checksum does not match the evaluation manifest")
+    if run.get("mask_blind_inference") is not True:
+        raise RuntimeError("run does not declare mask-blind inference")
+    configuration = run.get("configuration")
+    if not isinstance(configuration, dict) or not isinstance(configuration.get("id"), str):
+        raise RuntimeError("run has no configuration identity")
+    configuration_id = str(configuration["id"])
+    records = run.get("records")
+    if not isinstance(records, list) or not records:
+        raise RuntimeError("run has no inference records")
+    seen: set[str] = set()
+    for record in records:
+        sample_id = str(record["sample_id"])
+        if sample_id in seen:
+            raise RuntimeError(f"duplicate sample in run: {sample_id}")
+        seen.add(sample_id)
+        if sample_id not in by_id:
+            raise RuntimeError(f"run sample is absent from manifest: {sample_id}")
+        row = by_id[sample_id]
+        for field in ("source_id", "split"):
+            if str(record.get(field)) != row[field]:
+                raise RuntimeError(f"run {field} differs from manifest for {sample_id}")
+        checksum = record.get("sha256")
+        if not isinstance(checksum, str) or not checksum:
+            raise RuntimeError(f"run artifact checksum is missing for {sample_id}")
+    require_empty(output)
     layers = [int(value) for value in run["model"]["layers"]]
     if args.layer not in layers:
         raise ValueError(f"layer {args.layer} is not present in run layers {layers}")
@@ -224,13 +258,25 @@ def evaluate(args: argparse.Namespace) -> None:
     images: list[ImageScores] = []
     metadata: dict[str, dict[str, str]] = {}
     pixel_scores: dict[str, np.ndarray] = {}
-    for record in run["records"]:
+    for record in records:
         row = by_id[str(record["sample_id"])]
         payload_path = resolve_relative(run_dir, str(record["file"]))
-        if record.get("sha256") and sha256_file(payload_path) != record["sha256"]:
+        if sha256_file(payload_path) != record["sha256"]:
             raise RuntimeError(f"run artifact checksum mismatch: {payload_path.name}")
-        payload = np.load(payload_path, allow_pickle=False)
-        score_map = np.asarray(payload["scores"][layer_index], dtype=np.float32)
+        with np.load(payload_path, allow_pickle=False) as payload:
+            embedded_layers = [int(value) for value in payload["layers"]]
+            if embedded_layers != layers:
+                raise RuntimeError(f"run layer metadata mismatch: {payload_path.name}")
+            try:
+                embedded_configuration = str(payload["config_id"].item())
+            except KeyError as exc:
+                raise RuntimeError(
+                    f"run configuration metadata is missing: {payload_path.name}"
+                ) from exc
+            if embedded_configuration != configuration_id:
+                raise RuntimeError(f"run configuration metadata mismatch: {payload_path.name}")
+            score_map = np.asarray(payload["scores"][layer_index], dtype=np.float32)
+            pixel_map = np.asarray(payload["pixel_rms"], dtype=np.float32)
         score_map = median3(score_map) if args.median3 else score_map
         mask = load_mask(resolve_relative(data_root, row["mask"]))
         labels, valid = patch_labels(mask, score_map.shape)
@@ -244,7 +290,6 @@ def evaluate(args: argparse.Namespace) -> None:
             )
         )
         metadata[row["sample_id"]] = row
-        pixel_map = np.asarray(payload["pixel_rms"], dtype=np.float32)
         pixel_map = median3(pixel_map) if args.median3 else pixel_map
         pixel_scores[row["sample_id"]] = pixel_map[valid]
     if args.threshold is None:

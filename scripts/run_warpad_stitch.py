@@ -6,13 +6,15 @@ from __future__ import annotations
 import argparse
 import csv
 import json
+import shlex
+import sys
 from pathlib import Path
 
 import numpy as np
 from PIL import Image
 
 from trail.core import IMAGENET_MEAN, IMAGENET_STD, as_float_rgb, haar_attenuate
-from trail.data import resolve_relative, sha256_file
+from trail.data import comma_strings, resolve_relative, select_manifest_splits, sha256_file
 
 REPOSITORY = "facebookresearch/dinov2:7764ea0f912e53c92e82eb78a2a1631e92725fc8"
 
@@ -25,8 +27,19 @@ def main() -> None:
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--device", default="cuda")
     parser.add_argument("--pair-batch", type=int, default=4)
+    parser.add_argument("--splits", type=comma_strings, default=comma_strings("test"))
     parser.add_argument("--max-samples", type=int)
     args = parser.parse_args()
+    manifest_path = args.manifest.expanduser().resolve()
+    data_root = args.data_root.expanduser().resolve()
+    with manifest_path.open(newline="") as handle:
+        rows = list(csv.DictReader(handle))
+    rows = select_manifest_splits(rows, args.splits)
+    if args.max_samples is not None:
+        rows = rows[: args.max_samples]
+    if not rows:
+        raise RuntimeError("the requested split selection is empty")
+
     import torch
     import torch.nn.functional as functional
 
@@ -44,10 +57,6 @@ def main() -> None:
     )
     for parameter in model.parameters():
         parameter.requires_grad_(False)
-    with args.manifest.open(newline="") as handle:
-        rows = list(csv.DictReader(handle))
-    if args.max_samples is not None:
-        rows = rows[: args.max_samples]
     output = args.output.expanduser().resolve()
     if output.exists() and any(output.iterdir()):
         raise RuntimeError(f"refusing to overwrite non-empty directory: {output}")
@@ -73,7 +82,7 @@ def main() -> None:
 
     records = []
     for index, row in enumerate(rows, start=1):
-        with Image.open(resolve_relative(args.data_root, row[args.image_column])) as handle:
+        with Image.open(resolve_relative(data_root, row[args.image_column])) as handle:
             image = np.asarray(
                 handle.convert("RGB").resize((896, 896), Image.Resampling.BICUBIC),
                 dtype=np.uint8,
@@ -114,6 +123,9 @@ def main() -> None:
         "schema_version": 1,
         "method": "WaRPAD-stitch",
         "mask_blind_inference": True,
+        "manifest_sha256": sha256_file(manifest_path),
+        "image_column": args.image_column,
+        "selected_splits": args.splits,
         "model": {
             "model_key": "dinov2_vitl14",
             "revision": REPOSITORY,
@@ -132,6 +144,10 @@ def main() -> None:
         "records": records,
     }
     (output / "run.json").write_text(json.dumps(run, indent=2, sort_keys=True) + "\n")
+    command = shlex.join(["python", "scripts/run_warpad_stitch.py", *sys.argv[1:]])
+    (output / "reproduction.txt").write_text(
+        "Mask-blind WaRPAD-stitch inference.\n\nCommand:\n  " + command + "\n"
+    )
 
 
 if __name__ == "__main__":

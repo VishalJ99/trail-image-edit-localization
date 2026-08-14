@@ -27,6 +27,7 @@ work/dsam-venv/bin/python scripts/run_detective_sam.py \
   --repo work/DetectiveSAMv2 \
   --manifest work/cocoglide/manifest.csv \
   --data-root work/cocoglide \
+  --splits test \
   --output runs/detective-sam-cocoglide
 
 work/dsam-venv/bin/python scripts/evaluate_detective_sam.py \
@@ -39,6 +40,8 @@ work/dsam-venv/bin/python scripts/evaluate_detective_sam.py \
 
 The probability map is bilinearly resized to 448 x 448 and block-averaged to
 the matched 28 x 28 grid before scoring. The released sigmoid threshold is 0.5.
+The explicit test split is required for the paper's 80-image summary; Detective
+SAM does not use the CocoGlide development cohort for fitting.
 
 ## WaRPAD-stitch
 
@@ -48,19 +51,43 @@ non-overlapping 224 x 224 crops, Haar alpha 0.1, and final normalized CLS
 features. Instead of averaging sixteen scores into one detection score, it
 stitches them into a coarse 4 x 4 map.
 
+Fit its operating threshold on development rows only:
+
 ```bash
 uv run python scripts/run_warpad_stitch.py \
   --manifest work/cocoglide/manifest.csv \
   --data-root work/cocoglide \
-  --output runs/warpad-stitch
+  --splits train,val \
+  --output runs/warpad-stitch-development
 
 uv run trail evaluate \
   --manifest work/cocoglide/manifest.csv \
   --data-root work/cocoglide \
-  --run-dir runs/warpad-stitch --layer 24 --no-median3 \
-  --output evaluations/warpad-stitch
+  --run-dir runs/warpad-stitch-development --layer 24 --no-median3 \
+  --output evaluations/warpad-stitch-development
+```
+
+The fitted threshold should match the retained value
+`0.0026307838169608525`. Report the held-out subset from a separate test run:
+
+```bash
+uv run python scripts/run_warpad_stitch.py \
+  --manifest work/cocoglide/manifest.csv \
+  --data-root work/cocoglide \
+  --splits test \
+  --output runs/warpad-stitch-test
+
+uv run trail evaluate \
+  --manifest work/cocoglide/manifest.csv \
+  --data-root work/cocoglide \
+  --run-dir runs/warpad-stitch-test --layer 24 --no-median3 \
+  --threshold 0.0026307838169608525 \
+  --output evaluations/warpad-stitch-test
 ```
 
 The 4 x 4 grid and strict patch-label rule make some small masks unevaluable;
 the paper therefore reports the evaluable subset and labels this control as an
-adaptation, not an official WaRPAD localization model.
+adaptation, not an official WaRPAD localization model. Its paper comparison is
+threshold-free AUROC on the 45 evaluable test images. Dice from this 4 x 4 map
+is not compared against 28 x 28 TRAIL or Detective SAM Dice because the grid
+geometries differ.

@@ -17,6 +17,24 @@ from .core import IMAGE_SIZE
 REQUIRED_COLUMNS = ("sample_id", "source_id", "split", "image", "mask")
 
 
+def comma_strings(value: str) -> list[str]:
+    """Parse a comma-separated CLI value, trimming whitespace and empty fields."""
+    return [part.strip() for part in value.split(",") if part.strip()]
+
+
+def select_manifest_splits(
+    rows: Sequence[dict[str, str]], splits: Sequence[str]
+) -> list[dict[str, str]]:
+    """Select manifest rows from explicit splits and fail if none remain."""
+    allowed = {str(split).strip() for split in splits if str(split).strip()}
+    if not allowed:
+        raise ValueError("at least one split is required")
+    selected = [row for row in rows if row.get("split") in allowed]
+    if not selected:
+        raise RuntimeError(f"the requested splits are empty: {','.join(sorted(allowed))}")
+    return selected
+
+
 def read_manifest(path: Path) -> list[dict[str, str]]:
     with path.open(newline="") as handle:
         rows = list(csv.DictReader(handle))

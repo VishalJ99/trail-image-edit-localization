@@ -5,6 +5,17 @@ Integrity check:
 
 The calibration, depth/scale, dose, and application-matrix figures are rebuilt
 from compact retained evidence using the commands in results/reproduction.txt.
-The qualitative comparison is a paper-rendered artifact; its source images and
-raw probability maps remain with their upstream datasets and checkpoints and
-are not redistributed here.
+The qualitative comparison is retained for immediate audit. Its source images
+and raw probability maps are not committed, but it can be rebuilt after the
+documented CocoGlide, TRAIL, and Detective SAM test-only runs:
+
+  uv run python scripts/build_qualitative_figure.py \
+    --manifest work/cocoglide/manifest.csv \
+    --data-root work/cocoglide \
+    --trail-run runs/cocoglide-headline \
+    --detective-run runs/detective-sam-cocoglide \
+    --output-dir comparisons/cocoglide-qualitative --pdf
+
+The composite contains rendered CocoGlide/COCO pixels and is governed by the
+upstream dataset terms; the repository MIT license does not relicense those
+pixels. See docs/PAPER_COVERAGE.md for the exact boundary.

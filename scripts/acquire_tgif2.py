@@ -35,6 +35,7 @@ class Archive:
     share_name: str
     remote_path: str
     expected_bytes: int
+    expected_sha256: str
 
     @property
     def local_relative_path(self) -> str:
@@ -42,17 +43,53 @@ class Archive:
 
 
 ARCHIVES = (
-    Archive("tgif", "xEeAzrY7ES9KA8o", "tgif-images", "orig/orig_testing.tar.gz", 806_962_390),
-    Archive("tgif", "xEeAzrY7ES9KA8o", "tgif-images", "masks/masks_testing.tar.gz", 5_272_350),
     Archive(
-        "tgif", "xEeAzrY7ES9KA8o", "tgif-images", "sd2-sp/sd2-sp_testing.tar.gz", 2_040_575_228
+        "tgif",
+        "xEeAzrY7ES9KA8o",
+        "tgif-images",
+        "orig/orig_testing.tar.gz",
+        806_962_390,
+        "8020c2f2080b349f68b9c22d4594c0df0d0722255bba981bdf18b47c291df52c",
     ),
-    Archive("tgif", "xEeAzrY7ES9KA8o", "tgif-images", "ps-sp/ps-sp_testing.tar.gz", 1_966_947_388),
     Archive(
-        "flux", "KG48tLZZzifC5WE", "tgif-flux", "orig-flux/orig-flux_testing.tar.gz", 671_932_371
+        "tgif",
+        "xEeAzrY7ES9KA8o",
+        "tgif-images",
+        "masks/masks_testing.tar.gz",
+        5_272_350,
+        "420f010647cd670545db894b02f17deaa1e1fc4ec1a802b5cd9e7a530fc89ce8",
     ),
     Archive(
-        "flux", "KG48tLZZzifC5WE", "tgif-flux", "masks-flux/masks-flux_testing.tar.gz", 999_574
+        "tgif",
+        "xEeAzrY7ES9KA8o",
+        "tgif-images",
+        "sd2-sp/sd2-sp_testing.tar.gz",
+        2_040_575_228,
+        "c346af3cb85b00ac2b944d2e47e71d0e531652142ea844b63c337f95671b82aa",
+    ),
+    Archive(
+        "tgif",
+        "xEeAzrY7ES9KA8o",
+        "tgif-images",
+        "ps-sp/ps-sp_testing.tar.gz",
+        1_966_947_388,
+        "6a64cdf3fb8969c6d32a31caa26a828d3733aee1c158e90173e11b70bd0f5bbe",
+    ),
+    Archive(
+        "flux",
+        "KG48tLZZzifC5WE",
+        "tgif-flux",
+        "orig-flux/orig-flux_testing.tar.gz",
+        671_932_371,
+        "5cd3de091fb7b7b0f93d691e2996be8f24e65ff1285f522f0ad35e58ca75b7cb",
+    ),
+    Archive(
+        "flux",
+        "KG48tLZZzifC5WE",
+        "tgif-flux",
+        "masks-flux/masks-flux_testing.tar.gz",
+        999_574,
+        "0d809b9ee8e51b3b967ca7a28d775882d664d99af08933b2ec012b19d0bf3ab0",
     ),
     Archive(
         "flux",
@@ -60,6 +97,7 @@ ARCHIVES = (
         "tgif-flux",
         "flux1schnell-sp/flux1schnell-sp_testing.tar.gz",
         2_044_195_451,
+        "4dbce3ae716af63d94e2947ae6803faa7497795c40214f23ae5c4114dd1157f6",
     ),
     Archive(
         "flux",
@@ -67,6 +105,7 @@ ARCHIVES = (
         "tgif-flux",
         "flux1dev-sp/flux1dev-sp_testing.tar.gz",
         2_035_703_844,
+        "cfa6c1b8caa1c0e098a9ce7664c2b1a0dbb83c19512d788d00c3bd896090ed69",
     ),
     Archive(
         "flux",
@@ -74,6 +113,7 @@ ARCHIVES = (
         "tgif-flux",
         "flux1filldev-sp/flux1filldev-sp_testing.tar.gz",
         2_015_119_542,
+        "01a78887aabfe4962e5973093a8c283b7196313a6d63b40e8ddb80f301b5407b",
     ),
     Archive(
         "random",
@@ -81,6 +121,7 @@ ARCHIVES = (
         "tgif-random64_60p",
         "masks-sd2/masks-sd2_testing.tar.gz",
         103_948,
+        "ba0e82d2a9be8e0275f6303e25c89a16fd71616ad4a90b686ec0377991386243",
     ),
     Archive(
         "random",
@@ -88,6 +129,7 @@ ARCHIVES = (
         "tgif-random64_60p",
         "masks-flux/masks-flux_testing.tar.gz",
         101_732,
+        "2e35fb6d4dfdf14b60de19853e34c4f7fdef1fa56b28e5de1acbdc1ca9e6256e",
     ),
     Archive(
         "random",
@@ -95,6 +137,7 @@ ARCHIVES = (
         "tgif-random64_60p",
         "sd2-sp/sd2-sp_testing.tar.gz",
         1_018_099_641,
+        "08690d91e464d00a7795b14dfcb97457c8c3d646042b3af22abfa0bea5a4b2e2",
     ),
     Archive(
         "random",
@@ -102,6 +145,7 @@ ARCHIVES = (
         "tgif-random64_60p",
         "flux1schnell-sp/flux1schnell-sp_testing.tar.gz",
         1_031_204_071,
+        "f7a2b3a6f83ba80539a45ccfa506df3a17918f49002829486e8bb04f76942d37",
     ),
     Archive(
         "random",
@@ -109,6 +153,7 @@ ARCHIVES = (
         "tgif-random64_60p",
         "flux1dev-sp/flux1dev-sp_testing.tar.gz",
         1_018_290_375,
+        "6025f6a0d5d004f943eb343fea058e3af9c7ac03eec1928242b74627da1992df",
     ),
     Archive(
         "random",
@@ -116,6 +161,7 @@ ARCHIVES = (
         "tgif-random64_60p",
         "flux1filldev-sp/flux1filldev-sp_testing.tar.gz",
         1_008_884_019,
+        "839436d1179aa641b3c7f4cd1b6434796e6da0d4a4de0c197ed006adb4155d14",
     ),
 )
 
@@ -126,6 +172,17 @@ def sha256_file(path: Path) -> str:
         for chunk in iter(lambda: handle.read(8 << 20), b""):
             digest.update(chunk)
     return digest.hexdigest()
+
+
+def verify_archive(path: Path, archive: Archive) -> None:
+    if path.stat().st_size != archive.expected_bytes:
+        raise RuntimeError(f"archive has wrong size: {path}")
+    observed = sha256_file(path)
+    if observed != archive.expected_sha256:
+        raise RuntimeError(
+            f"archive checksum mismatch for {archive.remote_path}: "
+            f"{observed} != {archive.expected_sha256}"
+        )
 
 
 def public_session(token: str):
@@ -153,8 +210,7 @@ def download_archive(archive: Archive, root: Path, opener, request_token: str) -
     output = root / archive.local_relative_path
     output.parent.mkdir(parents=True, exist_ok=True)
     if output.is_file():
-        if output.stat().st_size != archive.expected_bytes:
-            raise RuntimeError(f"existing archive has wrong size: {output}")
+        verify_archive(output, archive)
         return output
     partial = output.with_suffix(output.suffix + ".part")
     offset = partial.stat().st_size if partial.exists() else 0
@@ -181,6 +237,7 @@ def download_archive(archive: Archive, root: Path, opener, request_token: str) -
             f"incomplete archive {archive.remote_path}: {observed} != {archive.expected_bytes} "
             f"(copied {copied})"
         )
+    verify_archive(partial, archive)
     partial.replace(output)
     return output
 
